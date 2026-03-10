@@ -1,11 +1,11 @@
-import { Sidebar } from '@/components/dashboard/sidebar';
+import OverviewPage from '@/components/dashboard/overview';
 import React from 'react';
 
 const page = () => {
   return (
-    <div>
-      <Sidebar />
-    </div>
+    <>
+      <OverviewPage />
+    </>
   );
 };
 

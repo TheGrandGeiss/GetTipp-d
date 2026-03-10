@@ -120,7 +120,7 @@ export default function OnboardingPage() {
             <div className='relative'>
               <div className='flex items-center rounded-md border border-white/10 bg-black/50 px-3 focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 focus-within:ring-offset-[#0a0a0a]'>
                 <span className='text-zinc-500 text-sm font-mono'>
-                  tippd.xyz/
+                  GetTippd.xyz/
                 </span>
                 <input
                   className='flex h-10 w-full bg-transparent py-2 text-sm text-white placeholder:text-zinc-600 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50'
@@ -154,7 +154,7 @@ export default function OnboardingPage() {
             </div>
 
             {/* Helper Text below input */}
-            <div className='min-h-[20px]'>
+            <div className='min-h-5'>
               {isCheckingUsername && (
                 <p className='text-xs text-zinc-500'>
                   Checking availability...
@@ -177,7 +177,7 @@ export default function OnboardingPage() {
               Tell Us About You
             </label>
             <textarea
-              className='flex min-h-[80px] w-full resize-none rounded-md border border-white/10 bg-black/50 px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-[#0a0a0a]'
+              className='flex min-h-20 w-full resize-none rounded-md border border-white/10 bg-black/50 px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-[#0a0a0a]'
               placeholder='I build cool stuff on Solana...'
               value={bio}
               onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>

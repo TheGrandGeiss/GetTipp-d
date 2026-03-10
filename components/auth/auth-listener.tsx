@@ -21,9 +21,7 @@ export default function AuthListener() {
         const status = await checkUserStatus(publicKey.toString());
 
         if (status.exists) {
-          if (!pathname.startsWith('/dashboard')) {
-            router.push('/dashboard');
-          }
+          return;
         } else {
           // New User -> Go to Onboarding
           // (Prevent infinite loop if already there)

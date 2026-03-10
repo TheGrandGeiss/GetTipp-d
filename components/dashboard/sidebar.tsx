@@ -6,7 +6,6 @@ import {
   useDisconnectWallet,
   useWallet,
   useWalletConnection,
-  useWalletSession,
 } from '@solana/react-hooks';
 import { cn } from '@/lib/utils';
 import {
@@ -19,13 +18,8 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-
-const navItems = [
-  { name: 'Overview', href: '/dashboard', icon: LayoutDashboard },
-  { name: 'My Page', href: '/dashboard/page-settings', icon: Wallet },
-  { name: 'Analytics', href: '/dashboard/analytics', icon: BarChart3 },
-  { name: 'Settings', href: '/dashboard/settings', icon: Settings },
-];
+import { checkUserStatus } from '@/lib/actions/user';
+import { useEffect, useState } from 'react';
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -33,14 +27,41 @@ export function Sidebar() {
   const router = useRouter();
   const wallet = useWallet();
   const connectedWallet = useWalletConnection();
+  const [username, setUsername] = useState<string | null>(null);
 
-  console.log(connectedWallet);
   const isConnected = wallet.status === 'connected';
+  const address = isConnected ? wallet.session.account.address : null;
+
+  useEffect(() => {
+    const fetchUserName = async () => {
+      if (!address) return;
+      const user = await checkUserStatus(address as string);
+
+      if (user) {
+        // FIX: Fallback to null if user.username is undefined
+        setUsername(user.username || null);
+      }
+    };
+
+    fetchUserName();
+  }, [address]);
 
   const handleDisconnect = async () => {
     await disconnect();
     router.push('/');
   };
+
+  const currentHost =
+    typeof window !== 'undefined' ? window.location.host : 'tippd.app';
+
+  // --- MOVED INSIDE THE COMPONENT ---
+  // Now it can use the `username` state for the "My Page" link
+  const navItems = [
+    { name: 'Overview', href: '/dashboard', icon: LayoutDashboard },
+    { name: 'My Page', href: username ? `/${username}` : '#', icon: Wallet },
+    { name: 'Analytics', href: '/dashboard/analytics', icon: BarChart3 },
+    { name: 'Settings', href: '/dashboard/settings', icon: Settings },
+  ];
 
   return (
     <div className='flex h-screen w-64 flex-col justify-between border-r border-white/5 bg-[#0a0a0a] px-4 py-6'>
@@ -51,17 +72,18 @@ export function Sidebar() {
             <Zap className='h-4 w-4 text-white' />
           </div>
           <span className='text-xl font-bold tracking-tight text-white'>
-            Tipp'd.
+            GetTipp'd.
           </span>
         </div>
 
         {/* 2. Navigation Links */}
         <nav className='space-y-1'>
-          {navItems.map((item) => {
-            const isActive = pathname === item.href;
+          {navItems.map((item, index) => {
+            // Prevent the active state from highlighting if the username hasn't loaded yet (href === '#')
+            const isActive = pathname === item.href && item.href !== '#';
             return (
               <Link
-                key={item.href}
+                key={index}
                 href={item.href}
                 className={cn(
                   'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
@@ -80,15 +102,17 @@ export function Sidebar() {
       {/* 3. Footer / User Profile */}
       <div className='space-y-4'>
         {/* Your Public Page Link */}
-        <div className='rounded-xl border border-white/5 bg-zinc-900/50 p-4'>
+        <Link
+          href={username ? `/${username}` : '#'}
+          className='block rounded-xl border border-white/5 bg-zinc-900/50 p-4 hover:bg-zinc-800/50 transition-colors'>
           <div className='mb-2 flex items-center justify-between text-xs text-zinc-500'>
             <span>Your Page</span>
             <ExternalLink className='h-3 w-3' />
           </div>
           <p className='text-sm font-medium text-white truncate'>
-            tippd.xyz/user
+            {currentHost}/{username || '...'}
           </p>
-        </div>
+        </Link>
 
         {/* User Info & Disconnect */}
         <div className='border-t border-white/5 pt-4'>
@@ -96,7 +120,7 @@ export function Sidebar() {
             <div className='h-8 w-8 rounded-full bg-linear-to-tr from-blue-500 to-purple-500' />
             <div className='overflow-hidden'>
               <p className='text-sm font-medium text-white truncate w-32'>
-                {connectedWallet.currentConnector?.name}
+                {connectedWallet.currentConnector?.name || 'Wallet'}
               </p>
               <p className='text-xs text-zinc-500 truncate'>
                 {isConnected &&

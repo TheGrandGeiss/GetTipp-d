@@ -75,3 +75,30 @@ export async function checkUsernameAvailable(username: string) {
     return false; // Fail safe
   }
 }
+
+export async function getProfileByUsername(username: string) {
+  try {
+    const user = await prisma.user.findUnique({
+      where: {
+        // Force lowercase to ensure 'Chidera' and 'chidera' both work
+        username: username.toLowerCase(),
+      },
+      // We only select the safe public data, plus the wallet address to receive funds
+      select: {
+        username: true,
+        displayName: true,
+        bio: true,
+        walletAddress: true,
+      },
+    });
+
+    if (!user) {
+      return { success: false, error: 'Profile not found' };
+    }
+
+    return { success: true, data: user };
+  } catch (error) {
+    console.error('Error fetching public profile:', error);
+    return { success: false, error: 'Failed to load profile' };
+  }
+}
